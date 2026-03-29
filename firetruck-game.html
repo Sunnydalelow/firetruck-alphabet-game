@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Bomberos! 🚒 Firetruck Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(to bottom, #87CEEB 0%, #4A90E2 40%, #808080 40%, #696969 100%);
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            background: repeating-linear-gradient(
+                90deg,
+                #696969 0px,
+                #696969 100px,
+                #555 100px,
+                #555 110px
+            );
+            z-index: 0;
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 100px;
+            opacity: 0.8;
+            z-index: 0;
+        }
+
+        .building {
+            position: absolute;
+            bottom: 100px;
+            width: 250px;
+            height: 400px;
+            background: #8B7355;
+            border: 5px solid #654321;
+            z-index: 1;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .building:hover {
+            transform: scale(1.05);
+        }
+
+        .building::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 135px solid transparent;
+            border-right: 135px solid transparent;
+            border-bottom: 100px solid #8B4513;
+        }
+
+        .window {
+            position: absolute;
+            width: 60px;
+            height: 70px;
+            background: #FFD700;
+            border: 3px solid #333;
+        }
+
+        .person {
+            position: absolute;
+            font-size: 60px;
+            z-index: 5;
+            animation: wave 0.5s infinite;
+            cursor: pointer;
+            transition: all 0.5s ease-out;
+        }
+
+        .person:hover {
+            transform: scale(1.2);
+        }
+
+        .bad-person {
+            animation: flicker 0.5s infinite !important;
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+
+        .bad-guy {
+            position: absolute;
+            font-size: 50px;
+            z-index: 5;
+        }
+
+        .house-item {
+            position: absolute;
+            font-size: 40px;
+            z-index: 5;
+        }
+
+        .car {
+            position: absolute;
+            font-size: 80px;
+            z-index: 6;
+            transition: left 3s linear;
+        }
+
+        .plane {
+            position: absolute;
+            font-size: 180px;
+            z-index: 100;
+            transition: all 2s linear;
+        }
+
+        .flying-plane {
+            position: absolute;
+            font-size: 150px;
+            z-index: 15;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .flying-plane:hover {
+            transform: scale(1.1);
+        }
+
+        .parachute {
+            position: absolute;
+            font-size: 180px;
+            z-index: 99;
+            animation: float-down 4s ease-in forwards;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .parachute:hover {
+            transform: scale(1.1);
+        }
+
+        @keyframes float-down {
+            0% {
+                transform: translateY(0) rotate(-5deg);
+            }
+            100% {
+                transform: translateY(800px) rotate(5deg);
+            }
+        }
+
+        .water-bomb {
+            position: absolute;
+            font-size: 100px;
+            z-index: 98;
+            animation: drop 1.5s ease-in forwards;
+        }
+
+        @keyframes drop {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(500px) scale(2);
+                opacity: 0.5;
+            }
+        }
+
+        #game-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        #score-board {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 20px 35px;
+            border-radius: 20px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+            border: 4px solid #4CAF50;
+            font-size: 35px;
+            font-weight: bold;
+            color: #333;
+            z-index: 100;
+        }
+
+        #language-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+
+        #language-toggle:hover {
+            background: #45a049;
+        }
+
+        #music-toggle {
+            position: absolute;
+            top: 90px;
+            right: 20px;
+            background: #FF6B6B;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+
+        #music-toggle:hover {
+            background: #FF5252;
+        }
+
+        #firetruck {
+            position: absolute;
+            bottom: 110px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 150px;
+            z-index: 50;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        #firetruck.driving {
+            animation: none;
+            font-size: 170px;
+        }
+
+        #firefighter-boy {
+            position: absolute;
+            bottom: 130px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 60px;
+            z-index: 51;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .boy-driving {
+            font-size: 70px;
+        }
+
+        .bad-guy-standalone {
+            position: absolute;
+            font-size: 150px;
+            z-index: 15;
+            cursor: pointer;
+            animation: bounce 1s infinite;
+            filter: drop-shadow(0 8px 16px rgba(255,0,0,0.8));
+        }
+
+        .bad-guy-standalone:hover {
+            transform: scale(1.15);
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-30px) rotate(5deg); }
+        }
+
+        .dramatic-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: black;
+            z-index: 500;
+            opacity: 0;
+            transition: opacity 1s;
+        }
+
+        .dramatic-overlay.active {
+            opacity: 0.95;
+        }
+
+        .helicopter {
+            position: absolute;
+            font-size: 200px;
+            z-index: 600;
+            transition: all 2s ease-out;
+        }
+
+        .jail-scene {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 700;
+            text-align: center;
+        }
+
+        .jail-cell {
+            position: relative;
+            width: 600px;
+            height: 500px;
+            background: linear-gradient(to bottom, #444 0%, #222 100%);
+            border: 10px solid #333;
+            border-radius: 10px;
+            display: inline-block;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.9);
+        }
+
+        .jail-bars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 50px;
+            z-index: 10;
+        }
+
+        .jail-bar {
+            width: 20px;
+            height: 100%;
+            background: linear-gradient(to right, #888 0%, #555 50%, #888 100%);
+            border-radius: 10px;
+            box-shadow: inset -2px 0 5px rgba(0,0,0,0.5), inset 2px 0 5px rgba(255,255,255,0.3);
+        }
+
+        .jail-prisoner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 150px;
+            z-index: 5;
+        }
+
+        .jail-floor {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100px;
+            background: #1a1a1a;
+            border-top: 3px solid #333;
+        }
+
+        .jail-door {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 200px;
+            height: 100%;
+            background: linear-gradient(to right, #666 0%, #444 50%, #666 100%);
+            border-left: 10px solid #333;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 20px;
+            z-index: 15;
+            transform-origin: right;
+            transition: transform 1s ease-out;
+        }
+
+        .jail-door.closed {
+            transform: translateX(0);
+        }
+
+        .jail-door.open {
+            transform: translateX(200px);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(-50%) rotate(-1deg); }
+            50% { transform: translateX(-50%) rotate(1deg); }
+        }
+
+        .water-stream {
+            position: absolute;
+            font-size: 50px;
+            pointer-events: none;
+            z-index: 45;
+            animation: stream 0.5s forwards;
+        }
+
+        @keyframes stream {
+            0% {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1.5);
+            }
+        }
+
+        .fire {
+            position: absolute;
+            cursor: pointer;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .fire:hover .fire-emoji {
+            transform: scale(1.1);
+        }
+
+        .fire-emoji {
+            font-size: 140px;
+            animation: flicker 0.3s infinite;
+            position: absolute;
+            top: -150px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .fire-emoji.big-fire {
+            font-size: 220px;
+            top: -200px;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .letter {
+            position: absolute;
+            top: -130px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 90px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.9);
+            z-index: 11;
+        }
+
+        .letter.big-fire {
+            top: -180px;
+            font-size: 110px;
+        }
+
+        .fireman {
+            position: absolute;
+            font-size: 50px;
+            z-index: 55;
+            transition: all 0.6s ease-out;
+        }
+
+        .water-splash {
+            position: absolute;
+            font-size: 80px;
+            pointer-events: none;
+            animation: splash 0.6s forwards;
+            z-index: 10;
+        }
+
+        @keyframes splash {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        .celebration {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 100px;
+            pointer-events: none;
+            animation: celebrate 1s forwards;
+            z-index: 200;
+        }
+
+        @keyframes celebrate {
+            0% {
+                transform: translate(-50%, -50%) scale(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(2) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        #instruction {
+            position: absolute;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.98);
+            padding: 25px 40px;
+            border-radius: 20px;
+            font-size: 35px;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+            border: 4px solid #4CAF50;
+            z-index: 100;
+            text-align: center;
+        }
+
+        #next-letter {
+            position: absolute;
+            top: 200px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 215, 0, 0.98);
+            padding: 30px 50px;
+            border-radius: 25px;
+            font-size: 80px;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+            border: 6px solid #FF6B6B;
+            z-index: 100;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="score-board">
+            🔥 <span id="score">0</span> / 26
+        </div>
+
+        <button id="language-toggle">English 🇺🇸</button>
+        <button id="music-toggle">Music 🎵 ON</button>
+
+        <div id="instruction">
+            Find the letter:
+        </div>
+
+        <div id="next-letter">A</div>
+
+        <div id="firetruck">🚒</div>
+        <div id="firefighter-boy">👦🏽</div>
+    </div>
+
+    <script>
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+        let currentLetterIndex = 0;
+        let score = 0;
+        let language = 'en'; // 'en' or 'es'
+        let currentFireIsBig = false;
+        let waitingForLetter = true; // Wait for correct letter click
+        let currentFires = []; // Track current fires on screen
+        let gameActive = true; // Pause game during special scenes
+
+        const translations = {
+            en: {
+                instruction: 'Put out the fire:',
+                celebrate: ['Amazing!', 'Perfect!', 'You did it!', 'Great job!', 'Awesome!'],
+                langButton: 'Español 🇲🇽',
+                complete: '🎉 You know the whole alphabet! 🎉'
+            },
+            es: {
+                instruction: 'Apaga el fuego:',
+                celebrate: ['¡Increíble!', '¡Perfecto!', '¡Lo hiciste!', '¡Muy bien!', '¡Excelente!'],
+                langButton: 'English 🇺🇸',
+                complete: '¡🎉 Conoces todo el alfabeto! 🎉'
+            }
+        };
+
+        const letterNames = {
+            en: {
+                'A': 'A', 'B': 'B', 'C': 'C', 'D': 'D', 'E': 'E', 'F': 'F',
+                'G': 'G', 'H': 'H', 'I': 'I', 'J': 'J', 'K': 'K', 'L': 'L',
+                'M': 'M', 'N': 'N', 'O': 'O', 'P': 'P', 'Q': 'Q', 'R': 'R',
+                'S': 'S', 'T': 'T', 'U': 'U', 'V': 'V', 'W': 'W', 'X': 'X',
+                'Y': 'Y', 'Z': 'Z'
+            },
+            es: {
+                'A': 'A', 'B': 'B', 'C': 'C', 'D': 'D', 'E': 'E', 'F': 'F',
+                'G': 'G', 'H': 'H', 'I': 'I', 'J': 'J', 'K': 'K', 'L': 'L',
+                'M': 'M', 'N': 'N', 'Ñ': 'Ñ', 'O': 'O', 'P': 'P', 'Q': 'Q',
+                'R': 'R', 'S': 'S', 'T': 'T', 'U': 'U', 'V': 'V', 'W': 'W',
+                'X': 'X', 'Y': 'Y', 'Z': 'Z'
+            }
+        };
+
+        const gameContainer = document.getElementById('game-container');
+        const scoreDisplay = document.getElementById('score');
+        const instructionDisplay = document.getElementById('instruction');
+        const nextLetterDisplay = document.getElementById('next-letter');
+        const languageButton = document.getElementById('language-toggle');
+        const musicButton = document.getElementById('music-toggle');
+
+        let musicEnabled = true;
+
+        function updateNextLetter() {
+            if (currentLetterIndex < letters.length) {
+                nextLetterDisplay.textContent = letters[currentLetterIndex];
+                instructionDisplay.textContent = translations[language].instruction;
+            }
+        }
+
+        // Sound effects using Web Audio API
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playWaterSound() {
+            // Make a loud water spray sound
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.type = 'sawtooth';
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.setValueAtTime(300, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(80, audioContext.currentTime + 0.5);
+
+            gainNode.gain.setValueAtTime(0.4, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        function playCelebrationSound() {
+            // Happy celebration sound
+            [0, 0.15, 0.3].forEach((delay, index) => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.type = 'sine';
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                const freq = 400 + (index * 200);
+                oscillator.frequency.setValueAtTime(freq, audioContext.currentTime + delay);
+
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime + delay);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + delay + 0.3);
+
+                oscillator.start(audioContext.currentTime + delay);
+                oscillator.stop(audioContext.currentTime + delay + 0.3);
+            });
+        }
+
+        function speak(text, lang) {
+            // Just say the letter name without "capital"
+            const utterance = new SpeechSynthesisUtterance(text.toLowerCase());
+            utterance.lang = lang === 'es' ? 'es-ES' : 'en-US';
+            utterance.rate = 0.7;
+            utterance.pitch = 1.2;
+            speechSynthesis.speak(utterance);
+        }
+
+        function createFire() {
+            if (!gameActive) {
+                // Game paused for special scene, don't create fire
+                return;
+            }
+
+            if (currentLetterIndex >= letters.length) {
+                setTimeout(() => {
+                    showCompletion();
+                }, 500);
+                return;
+            }
+
+            if (!waitingForLetter) {
+                // Still working on previous fire, don't create new one
+                return;
+            }
+
+            // Clean up old fires first
+            currentFires.forEach(fire => {
+                if (fire.parentNode) {
+                    fire.style.transition = 'opacity 0.5s';
+                    fire.style.opacity = '0';
+                    setTimeout(() => fire.remove(), 500);
+                }
+            });
+            currentFires = [];
+
+            // Create ONE house with the correct letter!
+            const correctLetter = letters[currentLetterIndex];
+            currentFireIsBig = Math.random() > 0.5; // 50% chance big fire with parachute!
+            const fireElement = createBurningBuilding(correctLetter);
+            if (fireElement) {
+                currentFires.push(fireElement);
+            }
+        }
+
+        function createBurningPlane(letter) {
+            // Create a flying plane that's on fire!
+            const plane = document.createElement('div');
+            plane.className = 'flying-plane';
+
+            const startY = Math.random() * 200 + 150; // Fly in the sky
+            const startX = -200;
+            const endX = window.innerWidth + 200;
+
+            plane.style.left = startX + 'px';
+            plane.style.top = startY + 'px';
+
+            const fireEmojis = '🔥🔥🔥';
+
+            plane.innerHTML = `
+                ✈️
+                <div class="fire" style="position: absolute; top: -80px; left: 50%; transform: translateX(-50%);">
+                    <div class="fire-emoji" style="font-size: 100px; top: -60px;">${fireEmojis}</div>
+                    <div class="letter" style="font-size: 80px; top: -50px;">${letter}</div>
+                </div>
+            `;
+
+            // Fly plane across screen SLOWLY
+            setTimeout(() => {
+                plane.style.transition = 'left 20s linear';
+                plane.style.left = endX + 'px';
+            }, 100);
+
+            plane.addEventListener('click', function() {
+                const correctLetter = letters[currentLetterIndex];
+
+                if (letter !== correctLetter) {
+                    // Wrong letter clicked!
+                    showWrongLetterMessage(letter, correctLetter);
+                    return;
+                }
+
+                // Correct letter! Announce it!
+                speak(letter, language);
+
+                // Correct letter! Proceed with rescue
+                waitingForLetter = false;
+
+                // Remove all wrong fires from screen
+                currentFires.forEach(fire => {
+                    if (fire !== plane && fire.parentNode) {
+                        fire.style.transition = 'opacity 0.5s';
+                        fire.style.opacity = '0';
+                        setTimeout(() => fire.remove(), 500);
+                    }
+                });
+                currentFires = [plane]; // Keep only the correct one
+
+                rescueBurningPlane(plane, letter, startY);
+            });
+
+            gameContainer.appendChild(plane);
+
+            // Auto-remove if not clicked (longer time since it's slower)
+            setTimeout(() => {
+                if (plane.parentNode) {
+                    plane.remove();
+                }
+            }, 22000);
+
+            return plane;
+        }
+
+        function createBurningBuilding(letter) {
+            // Create a building with fire
+            const building = document.createElement('div');
+            building.className = 'building';
+
+            const x = Math.random() * (window.innerWidth - 350) + 100;
+            building.style.left = x + 'px';
+
+            // Add windows
+            const windowPositions = [
+                { left: '30px', top: '100px' },
+                { left: '160px', top: '100px' },
+                { left: '30px', top: '220px' },
+                { left: '160px', top: '220px' }
+            ];
+
+            let windowHTML = '';
+            windowPositions.forEach(pos => {
+                windowHTML += `<div class="window" style="left: ${pos.left}; top: ${pos.top};"></div>`;
+            });
+
+            // Add different types of people in windows - NO BAD GUYS!
+            const peopleTypes = ['👨', '👩', '👴', '👵', '👶', '🧒', '🐶', '🐱'];
+            const peopleInWindows = Math.floor(Math.random() * 2) + 3; // 3-4 people
+            let peopleHTML = '';
+            for (let i = 0; i < peopleInWindows; i++) {
+                const winPos = windowPositions[i];
+                const randomPerson = peopleTypes[Math.floor(Math.random() * peopleTypes.length)];
+                peopleHTML += `<div class="person" data-person-id="${i}" style="left: ${parseInt(winPos.left) + 10}px; top: ${parseInt(winPos.top) + 10}px;">${randomPerson}</div>`;
+            }
+
+            const fireClass = currentFireIsBig ? 'big-fire' : '';
+            const fireEmojis = currentFireIsBig ? '🔥🔥🔥🔥' : '🔥🔥';
+
+            building.innerHTML = `
+                ${windowHTML}
+                ${peopleHTML}
+                <div class="fire" style="position: absolute; top: -220px; left: 50%; transform: translateX(-50%);">
+                    <div class="fire-emoji ${fireClass}">${fireEmojis}</div>
+                    <div class="letter ${fireClass}">${letter}</div>
+                </div>
+            `;
+
+            building.addEventListener('click', function(e) {
+                // Don't respond if clicking people or if already processing
+                if (e.target.classList.contains('person') || !waitingForLetter) {
+                    return;
+                }
+
+                // Clicking the building or fire
+                speak(letter, language);
+
+                // Proceed with rescue - mark as not waiting immediately
+                waitingForLetter = false;
+
+                const buildingRect = building.getBoundingClientRect();
+                if (currentFireIsBig) {
+                    callPlane(building, letter, buildingRect.left + 125, buildingRect.top);
+                } else {
+                    putOutFire(building, letter, buildingRect.left + 125, buildingRect.top);
+                }
+            });
+
+            gameContainer.appendChild(building);
+
+            // Add bad guy most of the time (80% chance) for testing!
+            if (Math.random() > 0.2) {
+                createBadGuy(building);
+            }
+
+            return building;
+        }
+
+        function createBadGuy(building) {
+            const buildingRect = building.getBoundingClientRect();
+
+            const badGuy = document.createElement('div');
+            badGuy.className = 'bad-guy-standalone';
+            const badGuyTypes = ['🦹‍♂️', '🦹‍♀️', '🦹'];
+            badGuy.textContent = badGuyTypes[Math.floor(Math.random() * badGuyTypes.length)];
+
+            // Place bad guy to the right or left of building
+            const side = Math.random() > 0.5 ? 1 : -1;
+            badGuy.style.left = (buildingRect.left + (side * 200)) + 'px';
+            badGuy.style.bottom = '150px';
+
+            gameContainer.appendChild(badGuy);
+
+            // Add label
+            const label = document.createElement('div');
+            label.textContent = language === 'en' ? '👆 CLICK THE BAD GUY!' : '👆 ¡HAZ CLIC EN EL VILLANO!';
+            label.style.position = 'absolute';
+            label.style.left = badGuy.style.left;
+            label.style.bottom = '350px';
+            label.style.fontSize = '35px';
+            label.style.fontWeight = 'bold';
+            label.style.color = '#FFFFFF';
+            label.style.background = 'rgba(255, 0, 0, 0.9)';
+            label.style.padding = '10px 20px';
+            label.style.borderRadius = '15px';
+            label.style.border = '4px solid #FFD700';
+            label.style.textShadow = '3px 3px 6px black';
+            label.style.zIndex = '16';
+            label.style.animation = 'flicker 0.5s infinite';
+            gameContainer.appendChild(label);
+
+            badGuy.addEventListener('click', function() {
+                if (!gameActive) return; // Already in a scene
+
+                label.remove();
+                policeArrest(badGuy, building);
+            });
+
+            // Auto-remove if not clicked after 10 seconds
+            setTimeout(() => {
+                if (badGuy.parentNode) {
+                    badGuy.style.transition = 'opacity 0.5s';
+                    badGuy.style.opacity = '0';
+                    setTimeout(() => badGuy.remove(), 500);
+                }
+                if (label.parentNode) {
+                    label.remove();
+                }
+            }, 10000);
+        }
+
+        function policeArrest(badGuy, building) {
+            // EPIC DRAMATIC ARREST SCENE - BLACK SCREEN!
+
+            // PAUSE THE GAME during this special scene
+            gameActive = false;
+
+            // Create black overlay
+            const overlay = document.createElement('div');
+            overlay.className = 'dramatic-overlay';
+            document.body.appendChild(overlay);
+
+            setTimeout(() => overlay.classList.add('active'), 100);
+
+            // Sirens!
+            playSirenSound();
+            setTimeout(playSirenSound, 700);
+
+            setTimeout(() => {
+                // Center and enlarge bad guy
+                badGuy.style.animation = 'none';
+                badGuy.style.transition = 'all 1.5s ease-out';
+                badGuy.style.zIndex = '600';
+                badGuy.style.fontSize = '220px';
+                const centerX = window.innerWidth / 2;
+                badGuy.style.left = (centerX - 110) + 'px';
+                badGuy.style.bottom = '300px';
+
+                // Alert
+                const alert = document.createElement('div');
+                alert.textContent = language === 'en' ? '🚨 POLICE OPERATION! 🚨' : '🚨 ¡OPERACIÓN POLICIAL! 🚨';
+                alert.style.position = 'fixed';
+                alert.style.left = '50%';
+                alert.style.top = '12%';
+                alert.style.transform = 'translateX(-50%)';
+                alert.style.fontSize = '75px';
+                alert.style.fontWeight = 'bold';
+                alert.style.color = '#FFFFFF';
+                alert.style.textShadow = '6px 6px 12px rgba(0,0,0,0.9)';
+                alert.style.background = 'rgba(255, 0, 0, 0.98)';
+                alert.style.padding = '45px 70px';
+                alert.style.borderRadius = '40px';
+                alert.style.border = '12px solid #FFD700';
+                alert.style.zIndex = '700';
+                document.body.appendChild(alert);
+
+                // HELICOPTER ARRIVES!
+                setTimeout(() => {
+                    alert.remove();
+
+                    const helicopter = document.createElement('div');
+                    helicopter.className = 'helicopter';
+                    helicopter.textContent = '🚁';
+                    helicopter.style.left = (window.innerWidth + 300) + 'px';
+                    helicopter.style.top = '-300px';
+                    document.body.appendChild(helicopter);
+
+                    playPlaneSound();
+
+                    // Fly in
+                    setTimeout(() => {
+                        helicopter.style.left = (centerX - 100) + 'px';
+                        helicopter.style.top = '80px';
+                    }, 100);
+
+                    // Officer rappels down!
+                    setTimeout(() => {
+                        const officer = document.createElement('div');
+                        officer.textContent = '👮';
+                        officer.style.position = 'fixed';
+                        officer.style.fontSize = '120px';
+                        officer.style.left = (centerX - 60) + 'px';
+                        officer.style.top = '300px';
+                        officer.style.zIndex = '650';
+                        officer.style.transition = 'top 2s ease-in';
+                        document.body.appendChild(officer);
+
+                        setTimeout(() => {
+                            officer.style.top = '500px';
+                        }, 100);
+
+                        // POLICE CARS STORM IN!
+                        setTimeout(() => {
+                            const cars = [];
+                            for (let i = 0; i < 4; i++) {
+                                const car = document.createElement('div');
+                                car.textContent = '🚓';
+                                car.style.position = 'fixed';
+                                car.style.fontSize = '120px';
+                                car.style.zIndex = '620';
+                                car.style.transition = 'all 1.2s ease-out';
+
+                                if (i < 2) {
+                                    car.style.left = '-250px';
+                                    car.style.bottom = (150 + i * 80) + 'px';
+                                } else {
+                                    car.style.left = (window.innerWidth + 250) + 'px';
+                                    car.style.bottom = (150 + (i-2) * 80) + 'px';
+                                }
+
+                                document.body.appendChild(car);
+                                cars.push(car);
+
+                                setTimeout(() => {
+                                    if (i < 2) {
+                                        car.style.left = (centerX - 400 + i * 150) + 'px';
+                                    } else {
+                                        car.style.left = (centerX + 200 + (i-2) * 150) + 'px';
+                                    }
+                                }, 100 + i * 150);
+                            }
+
+                            playSirenSound();
+                            setTimeout(playSirenSound, 500);
+
+                            // ARREST!
+                            setTimeout(() => {
+                                const arrested = document.createElement('div');
+                                arrested.textContent = language === 'en' ? '🎉 ARRESTED! 🎉' : '🎉 ¡ARRESTADO! 🎉';
+                                arrested.style.position = 'fixed';
+                                arrested.style.left = '50%';
+                                arrested.style.top = '40%';
+                                arrested.style.transform = 'translate(-50%, -50%)';
+                                arrested.style.fontSize = '85px';
+                                arrested.style.fontWeight = 'bold';
+                                arrested.style.color = '#FFFFFF';
+                                arrested.style.textShadow = '7px 7px 14px rgba(0,0,0,0.9)';
+                                arrested.style.background = 'rgba(0, 200, 0, 0.98)';
+                                arrested.style.padding = '50px 80px';
+                                arrested.style.borderRadius = '45px';
+                                arrested.style.border = '14px solid #FFD700';
+                                arrested.style.zIndex = '750';
+                                document.body.appendChild(arrested);
+
+                                badGuy.textContent = '😰';
+                                playCelebrationSound();
+                                setTimeout(playCelebrationSound, 250);
+
+                                // TO JAIL!
+                                setTimeout(() => {
+                                    arrested.remove();
+                                    helicopter.remove();
+                                    officer.remove();
+                                    cars.forEach(c => c.remove());
+
+                                    // AMAZING JAIL SCENE WITH REAL BARS!
+                                    const jailScene = document.createElement('div');
+                                    jailScene.className = 'jail-scene';
+
+                                    // Title
+                                    const title = document.createElement('div');
+                                    title.textContent = language === 'en' ? '🏛️ COUNTY JAIL 🏛️' : '🏛️ CÁRCEL 🏛️';
+                                    title.style.fontSize = '65px';
+                                    title.style.fontWeight = 'bold';
+                                    title.style.color = '#FFD700';
+                                    title.style.marginBottom = '30px';
+                                    title.style.textShadow = '4px 4px 8px black';
+                                    jailScene.appendChild(title);
+
+                                    // Create jail cell
+                                    const cell = document.createElement('div');
+                                    cell.className = 'jail-cell';
+
+                                    // Floor
+                                    const floor = document.createElement('div');
+                                    floor.className = 'jail-floor';
+                                    cell.appendChild(floor);
+
+                                    // Prisoner inside
+                                    const prisoner = document.createElement('div');
+                                    prisoner.className = 'jail-prisoner';
+                                    prisoner.textContent = badGuy.textContent;
+                                    cell.appendChild(prisoner);
+
+                                    // Bars (front)
+                                    const bars = document.createElement('div');
+                                    bars.className = 'jail-bars';
+                                    for (let i = 0; i < 8; i++) {
+                                        const bar = document.createElement('div');
+                                        bar.className = 'jail-bar';
+                                        bars.appendChild(bar);
+                                    }
+                                    cell.appendChild(bars);
+
+                                    // Door (starts open)
+                                    const door = document.createElement('div');
+                                    door.className = 'jail-door open';
+                                    for (let i = 0; i < 3; i++) {
+                                        const doorBar = document.createElement('div');
+                                        doorBar.className = 'jail-bar';
+                                        door.appendChild(doorBar);
+                                    }
+                                    cell.appendChild(door);
+
+                                    jailScene.appendChild(cell);
+
+                                    // Message
+                                    const message = document.createElement('div');
+                                    message.textContent = language === 'en' ? 'LOCKED UP!' : '¡ENCERRADO!';
+                                    message.style.fontSize = '60px';
+                                    message.style.fontWeight = 'bold';
+                                    message.style.color = '#FF4444';
+                                    message.style.marginTop = '30px';
+                                    message.style.textShadow = '3px 3px 6px black';
+                                    jailScene.appendChild(message);
+
+                                    document.body.appendChild(jailScene);
+
+                                    badGuy.remove();
+
+                                    // Door slams shut after 1 second!
+                                    setTimeout(() => {
+                                        door.classList.remove('open');
+                                        door.classList.add('closed');
+
+                                        // LOUD METAL DOOR SLAM!
+                                        playJailDoorSlam();
+
+                                        // Shake the screen!
+                                        jailScene.style.animation = 'celebrate 0.3s';
+
+                                        // Prisoner reacts!
+                                        prisoner.style.transition = 'transform 0.5s';
+                                        prisoner.style.transform = 'translate(-50%, -50%) scale(0.9)';
+
+                                        setTimeout(() => {
+                                            prisoner.style.transform = 'translate(-50%, -50%) scale(1)';
+                                        }, 300);
+                                    }, 1000);
+
+                                    // EXCITING JAIL BREAK ESCAPE!
+                                    setTimeout(() => {
+                                        // Warning message
+                                        const warning = document.createElement('div');
+                                        warning.textContent = language === 'en' ? '⚠️ ESCAPING! ⚠️' : '⚠️ ¡ESCAPANDO! ⚠️';
+                                        warning.style.position = 'fixed';
+                                        warning.style.left = '50%';
+                                        warning.style.top = '10%';
+                                        warning.style.transform = 'translateX(-50%)';
+                                        warning.style.fontSize = '70px';
+                                        warning.style.fontWeight = 'bold';
+                                        warning.style.color = '#FF0000';
+                                        warning.style.textShadow = '5px 5px 10px black';
+                                        warning.style.zIndex = '800';
+                                        warning.style.animation = 'flicker 0.3s infinite';
+                                        document.body.appendChild(warning);
+
+                                        playSirenSound();
+
+                                        // Prisoner shakes the bars!
+                                        let shakeCount = 0;
+                                        const shakeInterval = setInterval(() => {
+                                            prisoner.style.transform = `translate(-50%, -50%) rotate(${Math.random() * 20 - 10}deg) scale(1.1)`;
+
+                                            // Shake the bars too
+                                            bars.style.transform = `translateX(${Math.random() * 10 - 5}px)`;
+
+                                            shakeCount++;
+                                            if (shakeCount > 15) {
+                                                clearInterval(shakeInterval);
+                                                prisoner.style.transform = 'translate(-50%, -50%)';
+                                                bars.style.transform = 'translateX(0)';
+                                            }
+                                        }, 100);
+
+                                        // BARS BEND AND BREAK!
+                                        setTimeout(() => {
+                                            // Bend the center bars
+                                            const barElements = bars.querySelectorAll('.jail-bar');
+                                            barElements[3].style.transform = 'scaleX(1.3) translateX(20px)';
+                                            barElements[3].style.transition = 'all 0.5s';
+                                            barElements[4].style.transform = 'scaleX(1.3) translateX(-20px)';
+                                            barElements[4].style.transition = 'all 0.5s';
+
+                                            playJailDoorSlam();
+
+                                            setTimeout(() => {
+                                                // Bars snap!
+                                                barElements[3].style.opacity = '0';
+                                                barElements[4].style.opacity = '0';
+                                                playJailDoorSlam();
+
+                                                // Prisoner escapes through the gap!
+                                                setTimeout(() => {
+                                                    prisoner.style.transition = 'all 1s ease-out';
+                                                    prisoner.style.left = '150%';
+                                                    prisoner.textContent = '🏃💨';
+
+                                                    warning.remove();
+
+                                                    // Chase message!
+                                                    const chase = document.createElement('div');
+                                                    chase.textContent = language === 'en' ? '🚔 ON THE RUN! 🚔' : '🚔 ¡EN FUGA! 🚔';
+                                                    chase.style.position = 'fixed';
+                                                    chase.style.left = '50%';
+                                                    chase.style.top = '50%';
+                                                    chase.style.transform = 'translate(-50%, -50%)';
+                                                    chase.style.fontSize = '90px';
+                                                    chase.style.fontWeight = 'bold';
+                                                    chase.style.color = '#FFD700';
+                                                    chase.style.textShadow = '6px 6px 12px black';
+                                                    chase.style.zIndex = '800';
+                                                    document.body.appendChild(chase);
+
+                                                    setTimeout(playSirenSound, 200);
+                                                    setTimeout(playSirenSound, 600);
+
+                                                    // Fade out and return to game
+                                                    setTimeout(() => {
+                                                        chase.style.transition = 'opacity 1s';
+                                                        chase.style.opacity = '0';
+                                                        jailScene.style.transition = 'opacity 1s';
+                                                        jailScene.style.opacity = '0';
+
+                                                        setTimeout(() => {
+                                                            chase.remove();
+                                                            jailScene.remove();
+                                                            overlay.classList.remove('active');
+
+                                                            setTimeout(() => {
+                                                                overlay.remove();
+                                                                // RESUME THE GAME!
+                                                                gameActive = true;
+                                                            }, 1000);
+                                                        }, 1000);
+                                                    }, 2000);
+                                                }, 500);
+                                            }, 800);
+                                        }, 2000);
+                                    }, 2500);
+                                }, 2500);
+                            }, 2000);
+                        }, 2000);
+                    }, 2500);
+                }, 1500);
+            }, 1000);
+        }
+
+        function playTriumphantMusic() {
+            // Victory fanfare!
+            const victoryNotes = [
+                { freq: 523, duration: 0.2 }, // C
+                { freq: 659, duration: 0.2 }, // E
+                { freq: 784, duration: 0.2 }, // G
+                { freq: 1047, duration: 0.4 }, // High C
+                { freq: 784, duration: 0.2 }, // G
+                { freq: 1047, duration: 0.6 }, // High C (hold)
+            ];
+
+            let currentTime = audioContext.currentTime;
+
+            victoryNotes.forEach((note) => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.type = 'sine';
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.setValueAtTime(note.freq, currentTime);
+                gainNode.gain.setValueAtTime(0.25, currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, currentTime + note.duration);
+
+                oscillator.start(currentTime);
+                oscillator.stop(currentTime + note.duration);
+
+                currentTime += note.duration;
+            });
+        }
+
+        function finishPlaneFire(rescuePlane, burningPlane, letter, fireOnPlane, centerX, centerY) {
+            // Continue with original plane rescue
+            playWaterSound();
+
+            // Spray water on burning plane
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => {
+                    const waterSpray = document.createElement('div');
+                    waterSpray.textContent = '💦💦';
+                    waterSpray.style.position = 'absolute';
+                    waterSpray.style.fontSize = '60px';
+                    waterSpray.style.left = (centerX - 20 + Math.random() * 80) + 'px';
+                    waterSpray.style.top = (centerY - 20 + Math.random() * 60) + 'px';
+                    waterSpray.style.animation = 'splash 0.6s forwards';
+                    waterSpray.style.zIndex = '98';
+                    gameContainer.appendChild(waterSpray);
+
+                    setTimeout(() => waterSpray.remove(), 600);
+                }, i * 120);
+            }
+
+            // Put out plane fire
+            setTimeout(() => {
+                if (fireOnPlane) {
+                    fireOnPlane.querySelector('.fire-emoji').textContent = '🔥🔥';
+                }
+            }, 600);
+
+            setTimeout(() => {
+                if (fireOnPlane) {
+                    fireOnPlane.querySelector('.fire-emoji').textContent = '🔥';
+                }
+            }, 1200);
+
+            setTimeout(() => {
+                if (fireOnPlane) {
+                    fireOnPlane.querySelector('.fire-emoji').textContent = '💨';
+                }
+            }, 1800);
+
+            setTimeout(() => {
+                if (fireOnPlane) {
+                    fireOnPlane.style.opacity = '0';
+                }
+
+                // Update score
+                score++;
+                scoreDisplay.textContent = score;
+
+                // Both planes fly away!
+                setTimeout(() => {
+                    rescuePlane.style.transition = 'left 3s linear, top 2s ease-in';
+                    rescuePlane.style.left = (window.innerWidth + 300) + 'px';
+                    rescuePlane.style.top = '50px';
+
+                    burningPlane.style.transition = 'left 3s linear, top 2s ease-in';
+                    burningPlane.style.left = (window.innerWidth + 300) + 'px';
+                    burningPlane.style.top = '100px';
+
+                    setTimeout(() => {
+                        rescuePlane.remove();
+                        burningPlane.remove();
+                    }, 3200);
+                }, 500);
+
+                // Next letter
+                currentLetterIndex++;
+                waitingForLetter = true;
+                updateNextLetter();
+                setTimeout(createFire, 2500);
+            }, 2200);
+        }
+
+        function rescueBurningPlane(burningPlane, letter, planeY) {
+            // Stop the burning plane in the CENTER of screen
+            burningPlane.style.transition = 'all 1s ease-out';
+            const centerX = window.innerWidth / 2 - 75;
+            const centerY = window.innerHeight / 2 - 100;
+            burningPlane.style.left = centerX + 'px';
+            burningPlane.style.top = centerY + 'px';
+
+            // Get the fire element on the plane
+            const fireOnPlane = burningPlane.querySelector('.fire');
+
+            // Create rescue helicopter flying in from right
+            const rescuePlane = document.createElement('div');
+            rescuePlane.className = 'plane';
+            rescuePlane.textContent = '🚁'; // Helicopter to the rescue!
+            rescuePlane.style.fontSize = '250px';
+            rescuePlane.style.cursor = 'pointer';
+            rescuePlane.style.left = (window.innerWidth + 200) + 'px';
+            rescuePlane.style.top = (centerY - 80) + 'px';
+            rescuePlane.style.filter = 'drop-shadow(0 0 20px rgba(255, 200, 0, 0.8))';
+            gameContainer.appendChild(rescuePlane);
+
+            // Play helicopter sound
+            playPlaneSound();
+
+            let helicopterClicked = false;
+
+            // Make helicopter clickable for DRAMATIC CRASH!
+            rescuePlane.addEventListener('click', function() {
+                if (helicopterClicked) return; // Only crash once
+                helicopterClicked = true;
+
+                // OH NO! HELICOPTER CATCHES FIRE!
+                const heliFireAlert = document.createElement('div');
+                heliFireAlert.textContent = language === 'en' ? '⚠️ OH NO! HELICOPTER ON FIRE! ⚠️' : '⚠️ ¡OH NO! ¡HELICÓPTERO EN LLAMAS! ⚠️';
+                heliFireAlert.style.position = 'absolute';
+                heliFireAlert.style.left = '50%';
+                heliFireAlert.style.top = '30px';
+                heliFireAlert.style.transform = 'translateX(-50%)';
+                heliFireAlert.style.fontSize = '55px';
+                heliFireAlert.style.fontWeight = 'bold';
+                heliFireAlert.style.color = '#FFFFFF';
+                heliFireAlert.style.textShadow = '5px 5px 10px rgba(0,0,0,0.9)';
+                heliFireAlert.style.background = 'rgba(255, 0, 0, 0.95)';
+                heliFireAlert.style.padding = '25px 45px';
+                heliFireAlert.style.borderRadius = '25px';
+                heliFireAlert.style.border = '6px solid #FFD700';
+                heliFireAlert.style.zIndex = '250';
+                heliFireAlert.style.animation = 'flicker 0.3s infinite';
+                gameContainer.appendChild(heliFireAlert);
+
+                // Add fire to helicopter
+                const heliCrashFire = document.createElement('div');
+                heliCrashFire.textContent = '🔥🔥🔥';
+                heliCrashFire.style.position = 'absolute';
+                heliCrashFire.style.fontSize = '100px';
+                heliCrashFire.style.left = '50%';
+                heliCrashFire.style.top = '-50px';
+                heliCrashFire.style.transform = 'translateX(-50%)';
+                heliCrashFire.style.animation = 'flicker 0.3s infinite';
+                heliCrashFire.style.zIndex = '101';
+                rescuePlane.appendChild(heliCrashFire);
+
+                // Play siren sound - emergency!
+                playSirenSound();
+
+                // Helicopter spins wildly and CRASHES!
+                rescuePlane.style.transition = 'all 2s ease-in';
+                rescuePlane.style.transform = 'rotate(720deg)';
+                rescuePlane.style.left = (centerX + 50) + 'px';
+                rescuePlane.style.top = (window.innerHeight - 300) + 'px'; // Crash to ground!
+
+                setTimeout(() => {
+                    heliFireAlert.remove();
+
+                    // CALL THE FIRETRUCK TO RESCUE!
+                    rescueCrashedHelicopter(rescuePlane, heliCrashFire, centerX, centerY, burningPlane, letter, fireOnPlane);
+                }, 2200);
+            });
+
+            // Fly rescue helicopter to burning plane (center of screen)
+            setTimeout(() => {
+                rescuePlane.style.transition = 'left 1.5s ease-out';
+                rescuePlane.style.left = (centerX - 200) + 'px';
+            }, 200);
+
+            // Show text prompt to click helicopter - make it URGENT!
+            setTimeout(() => {
+                const prompt = document.createElement('div');
+                prompt.textContent = language === 'en' ? '👆 CLICK THE HELICOPTER! 👆' : '👆 ¡HAZ CLIC EN EL HELICÓPTERO! 👆';
+                prompt.style.position = 'absolute';
+                prompt.style.left = '50%';
+                prompt.style.top = '120px';
+                prompt.style.transform = 'translateX(-50%)';
+                prompt.style.fontSize = '55px';
+                prompt.style.fontWeight = 'bold';
+                prompt.style.color = '#000000';
+                prompt.style.textShadow = '3px 3px 6px rgba(255,255,255,0.8)';
+                prompt.style.background = 'rgba(255, 255, 0, 0.98)';
+                prompt.style.padding = '30px 50px';
+                prompt.style.borderRadius = '30px';
+                prompt.style.border = '8px solid #FF0000';
+                prompt.style.zIndex = '250';
+                prompt.style.animation = 'celebrate 0.5s infinite';
+                gameContainer.appendChild(prompt);
+
+                // Remove prompt after helicopter is clicked or 10 seconds
+                const checkRemove = setInterval(() => {
+                    if (helicopterClicked || !prompt.parentNode) {
+                        clearInterval(checkRemove);
+                        if (prompt.parentNode) {
+                            prompt.remove();
+                        }
+                    }
+                }, 100);
+
+                setTimeout(() => {
+                    if (prompt.parentNode) {
+                        prompt.remove();
+                        clearInterval(checkRemove);
+                    }
+                }, 10000);
+            }, 300);
+        }
+
+        function callPlane(building, letter, fireX, fireY) {
+            // Create plane flying in from left
+            const plane = document.createElement('div');
+            plane.className = 'plane';
+            plane.textContent = '✈️';
+            plane.style.left = '-200px';
+            plane.style.top = '100px';
+            gameContainer.appendChild(plane);
+
+            // Play plane sound
+            playPlaneSound();
+
+            // Fly plane across
+            setTimeout(() => {
+                plane.style.left = fireX + 'px';
+                plane.style.top = (fireY - 100) + 'px';
+            }, 100);
+
+            // Drop water bomb when plane is over fire
+            setTimeout(() => {
+                // Drop massive water
+                for (let i = 0; i < 10; i++) {
+                    setTimeout(() => {
+                        const waterBomb = document.createElement('div');
+                        waterBomb.className = 'water-bomb';
+                        waterBomb.textContent = '💧💧💧';
+                        waterBomb.style.left = (fireX - 50 + Math.random() * 100) + 'px';
+                        waterBomb.style.top = (fireY - 80) + 'px';
+                        gameContainer.appendChild(waterBomb);
+
+                        setTimeout(() => waterBomb.remove(), 1500);
+                    }, i * 100);
+                }
+
+                playWaterSound();
+                setTimeout(playWaterSound, 400);
+
+                // Drop parachute rescuer from TOP of screen - MAKE IT CLICKABLE!
+                setTimeout(() => {
+                    const parachute = document.createElement('div');
+                    parachute.className = 'parachute';
+                    parachute.textContent = '🪂';
+                    parachute.style.left = (fireX + 50) + 'px';
+                    parachute.style.top = '-200px'; // Start from above the screen
+                    gameContainer.appendChild(parachute);
+
+                    let parachuteClicked = false;
+
+                    // Make parachute clickable for ADVENTURE!
+                    parachute.addEventListener('click', function() {
+                        if (parachuteClicked) return;
+                        parachuteClicked = true;
+
+                        // Stop falling animation
+                        parachute.style.animation = 'none';
+                        const currentRect = parachute.getBoundingClientRect();
+
+                        // Land smoothly
+                        parachute.style.transition = 'top 1s ease-out';
+                        parachute.style.top = (window.innerHeight - 350) + 'px';
+
+                        setTimeout(() => {
+                            // Parachute disappears, person appears!
+                            parachute.style.opacity = '0';
+
+                            const rescuer = document.createElement('div');
+                            rescuer.textContent = '🧑';
+                            rescuer.style.position = 'absolute';
+                            rescuer.style.fontSize = '70px';
+                            rescuer.style.left = currentRect.left + 'px';
+                            rescuer.style.top = (window.innerHeight - 350) + 'px';
+                            rescuer.style.zIndex = '250';
+                            rescuer.style.transition = 'all 1s ease-out';
+                            gameContainer.appendChild(rescuer);
+
+                            setTimeout(() => {
+                                parachute.remove();
+
+                                // Start the ADVENTURE! (same as clicking person in window)
+                                parachuteAdventure(rescuer);
+                            }, 500);
+                        }, 1200);
+                    });
+
+                    // Auto-remove if not clicked
+                    setTimeout(() => {
+                        if (!parachuteClicked && parachute.parentNode) {
+                            parachute.remove();
+                        }
+                    }, 4500);
+                }, 500);
+
+                // Big splash and fire out
+                setTimeout(() => {
+                    const splash = document.createElement('div');
+                    splash.className = 'water-splash';
+                    splash.textContent = '💦💦💦💦💦💦💦';
+                    splash.style.left = fireX + 'px';
+                    splash.style.top = fireY + 'px';
+                    splash.style.fontSize = '120px';
+                    gameContainer.appendChild(splash);
+
+                    setTimeout(() => splash.remove(), 600);
+
+                    // Remove building
+                    building.remove();
+
+                    // Update score
+                    score++;
+                    scoreDisplay.textContent = score;
+
+                    // Celebration
+                    showCelebration(fireX + 'px', fireY + 'px');
+                    playCelebrationSound();
+
+                    // Plane flies away
+                    setTimeout(() => {
+                        plane.style.left = (window.innerWidth + 200) + 'px';
+                        plane.style.top = '80px';
+
+                        setTimeout(() => plane.remove(), 2000);
+                    }, 500);
+
+                    // Next letter
+                    currentLetterIndex++;
+                    waitingForLetter = true;
+                    updateNextLetter();
+                    setTimeout(createFire, 3000);
+                }, 1200);
+            }, 2000);
+        }
+
+        function putOutFire(building, letter, fireX, fireY) {
+            const firetruck = document.getElementById('firetruck');
+            const boy = document.getElementById('firefighter-boy');
+            firetruck.classList.add('driving');
+            boy.classList.add('boy-driving');
+
+            // Play siren while driving
+            playSirenSound();
+
+            // Zoom firetruck AND boy to the fire
+            firetruck.style.left = fireX + 'px';
+            firetruck.style.bottom = '180px';
+            boy.style.left = fireX + 'px';
+            boy.style.bottom = '200px';
+
+            // After truck arrives, firemen come out
+            setTimeout(() => {
+                // Create 3 firemen jumping out
+                const firemen = [];
+                for (let i = 0; i < 3; i++) {
+                    const fireman = document.createElement('div');
+                    fireman.className = 'fireman';
+                    fireman.textContent = '🧑‍🚒';
+                    fireman.style.left = fireX + 'px';
+                    fireman.style.bottom = '180px';
+                    gameContainer.appendChild(fireman);
+                    firemen.push(fireman);
+
+                    // Firemen run to the building
+                    setTimeout(() => {
+                        fireman.style.left = (fireX + (i * 50) - 50) + 'px';
+                        fireman.style.bottom = '180px';
+                    }, 100);
+                }
+
+                // Spray water!
+                setTimeout(() => {
+                    playWaterSound();
+
+                    // Create multiple water streams from firemen
+                    for (let i = 0; i < 8; i++) {
+                        setTimeout(() => {
+                            const stream = document.createElement('div');
+                            stream.className = 'water-stream';
+                            stream.textContent = '💦💦💦';
+                            stream.style.left = (fireX - 30 + Math.random() * 80) + 'px';
+                            stream.style.top = (fireY + Math.random() * 100) + 'px';
+                            gameContainer.appendChild(stream);
+
+                            setTimeout(() => stream.remove(), 500);
+                        }, i * 80);
+                    }
+
+                    // Create huge splash on fire
+                    setTimeout(() => {
+                        const splash = document.createElement('div');
+                        splash.className = 'water-splash';
+                        splash.textContent = '💦💦💦💦💦';
+                        splash.style.left = fireX + 'px';
+                        splash.style.top = fireY + 'px';
+                        gameContainer.appendChild(splash);
+
+                        setTimeout(() => splash.remove(), 600);
+
+                        // Remove building (fire is out!)
+                        building.remove();
+
+                        // Update score
+                        score++;
+                        scoreDisplay.textContent = score;
+
+                        // Celebration
+                        showCelebration(fireX + 'px', fireY + 'px');
+                        playCelebrationSound();
+
+                        // Firemen return and truck goes back
+                        setTimeout(() => {
+                            firemen.forEach((fireman, i) => {
+                                setTimeout(() => {
+                                    fireman.style.left = fireX + 'px';
+                                }, i * 100);
+                                setTimeout(() => fireman.remove(), 500);
+                            });
+
+                            setTimeout(() => {
+                                firetruck.style.left = '50%';
+                                firetruck.style.bottom = '110px';
+                                firetruck.classList.remove('driving');
+                                boy.style.left = '50%';
+                                boy.style.bottom = '130px';
+                                boy.classList.remove('boy-driving');
+
+                                // Next letter
+                                currentLetterIndex++;
+                                waitingForLetter = true;
+                                updateNextLetter();
+                                setTimeout(createFire, 2000);
+                            }, 600);
+                        }, 800);
+                    }, 400);
+                }, 600);
+
+            }, 500); // Wait for truck to arrive
+        }
+
+        function playSirenSound() {
+            // Realistic firetruck siren - smooth sweep WEE-OOO-WEE-OOO!
+            for (let i = 0; i < 2; i++) {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.type = 'sine';
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                const startTime = audioContext.currentTime + (i * 0.6);
+
+                // Sweep up
+                oscillator.frequency.setValueAtTime(600, startTime);
+                oscillator.frequency.linearRampToValueAtTime(1000, startTime + 0.3);
+                // Sweep down
+                oscillator.frequency.linearRampToValueAtTime(600, startTime + 0.6);
+
+                gainNode.gain.setValueAtTime(0.4, startTime);
+                gainNode.gain.setValueAtTime(0.4, startTime + 0.5);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.6);
+
+                oscillator.start(startTime);
+                oscillator.stop(startTime + 0.6);
+            }
+        }
+
+        function playPlaneSound() {
+            // Airplane engine rumble - VRRRROOOOOMMMM
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.type = 'sawtooth';
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.setValueAtTime(120, audioContext.currentTime);
+            oscillator.frequency.linearRampToValueAtTime(150, audioContext.currentTime + 1);
+            oscillator.frequency.linearRampToValueAtTime(100, audioContext.currentTime + 2);
+
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.setValueAtTime(0.35, audioContext.currentTime + 1);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 2);
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 2);
+        }
+
+        function playJailDoorSlam() {
+            // LOUD METAL DOOR SLAM - CLANG!!!
+            // Create multiple sounds for realism
+
+            // Main slam impact
+            const noise = audioContext.createOscillator();
+            const noiseGain = audioContext.createGain();
+            noise.type = 'square';
+            noise.connect(noiseGain);
+            noiseGain.connect(audioContext.destination);
+
+            noise.frequency.setValueAtTime(80, audioContext.currentTime);
+            noise.frequency.exponentialRampToValueAtTime(40, audioContext.currentTime + 0.1);
+
+            noiseGain.gain.setValueAtTime(0.6, audioContext.currentTime);
+            noiseGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+
+            noise.start(audioContext.currentTime);
+            noise.stop(audioContext.currentTime + 0.3);
+
+            // Metal clang resonance
+            setTimeout(() => {
+                const clang = audioContext.createOscillator();
+                const clangGain = audioContext.createGain();
+                clang.type = 'triangle';
+                clang.connect(clangGain);
+                clangGain.connect(audioContext.destination);
+
+                clang.frequency.setValueAtTime(300, audioContext.currentTime);
+                clang.frequency.exponentialRampToValueAtTime(150, audioContext.currentTime + 0.4);
+
+                clangGain.gain.setValueAtTime(0.5, audioContext.currentTime);
+                clangGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+
+                clang.start(audioContext.currentTime);
+                clang.stop(audioContext.currentTime + 0.4);
+            }, 50);
+
+            // Echo/reverb
+            setTimeout(() => {
+                const echo = audioContext.createOscillator();
+                const echoGain = audioContext.createGain();
+                echo.type = 'sine';
+                echo.connect(echoGain);
+                echoGain.connect(audioContext.destination);
+
+                echo.frequency.setValueAtTime(200, audioContext.currentTime);
+                echoGain.gain.setValueAtTime(0.2, audioContext.currentTime);
+                echoGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.6);
+
+                echo.start(audioContext.currentTime);
+                echo.stop(audioContext.currentTime + 0.6);
+            }, 100);
+        }
+
+        function showCelebration(x, y) {
+            const celebration = document.createElement('div');
+            celebration.className = 'celebration';
+            const messages = translations[language].celebrate;
+            celebration.textContent = messages[Math.floor(Math.random() * messages.length)] + ' ⭐';
+            celebration.style.left = x;
+            celebration.style.top = y;
+            gameContainer.appendChild(celebration);
+
+            setTimeout(() => celebration.remove(), 1000);
+        }
+
+        function showCompletion() {
+            const completion = document.createElement('div');
+            completion.className = 'celebration';
+            completion.textContent = translations[language].complete;
+            completion.style.fontSize = '60px';
+            gameContainer.appendChild(completion);
+
+            playCelebrationSound();
+            setTimeout(() => {
+                playCelebrationSound();
+            }, 200);
+            setTimeout(() => {
+                playCelebrationSound();
+            }, 400);
+
+            speak(translations[language].complete, language);
+
+            setTimeout(() => {
+                completion.remove();
+                resetGame();
+            }, 3000);
+        }
+
+        function resetGame() {
+            currentLetterIndex = 0;
+            score = 0;
+            scoreDisplay.textContent = score;
+            createFire();
+        }
+
+        function toggleLanguage() {
+            language = language === 'en' ? 'es' : 'en';
+            updateNextLetter();
+            languageButton.textContent = translations[language].langButton;
+        }
+
+        languageButton.addEventListener('click', toggleLanguage);
+        musicButton.addEventListener('click', toggleMusic);
+
+        // Add clouds to city background
+        function createClouds() {
+            for (let i = 0; i < 8; i++) {
+                const cloud = document.createElement('div');
+                cloud.className = 'cloud';
+                cloud.style.left = (Math.random() * window.innerWidth) + 'px';
+                cloud.style.top = (Math.random() * (window.innerHeight * 0.4)) + 'px';
+                cloud.style.width = (80 + Math.random() * 100) + 'px';
+                cloud.style.height = (40 + Math.random() * 40) + 'px';
+                gameContainer.appendChild(cloud);
+            }
+        }
+
+        createClouds();
+        updateNextLetter(); // Initialize the display
+
+        // Make sure we're ready to create fire
+        waitingForLetter = true;
+
+        // Background music - Fun firefighting song!
+        let musicPlaying = false;
+        const musicNotes = [
+            // "Fire! Fire! Put it out! That's what firefighters are all about!"
+            { freq: 523, duration: 0.3 }, // C
+            { freq: 523, duration: 0.3 }, // C
+            { freq: 587, duration: 0.3 }, // D
+            { freq: 659, duration: 0.3 }, // E
+            { freq: 698, duration: 0.4 }, // F
+            { freq: 659, duration: 0.3 }, // E
+            { freq: 587, duration: 0.3 }, // D
+            { freq: 523, duration: 0.5 }, // C
+            { freq: 0, duration: 0.2 }, // rest
+            { freq: 659, duration: 0.3 }, // E
+            { freq: 659, duration: 0.3 }, // E
+            { freq: 698, duration: 0.3 }, // F
+            { freq: 784, duration: 0.3 }, // G
+            { freq: 698, duration: 0.4 }, // F
+            { freq: 659, duration: 0.3 }, // E
+            { freq: 587, duration: 0.3 }, // D
+            { freq: 523, duration: 0.6 }, // C
+        ];
+
+        function playBackgroundMusic() {
+            if (musicPlaying || !musicEnabled) return;
+            musicPlaying = true;
+
+            let currentTime = audioContext.currentTime;
+
+            musicNotes.forEach((note) => {
+                if (note.freq > 0) {
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+
+                    oscillator.type = 'square';
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+
+                    oscillator.frequency.setValueAtTime(note.freq, currentTime);
+                    gainNode.gain.setValueAtTime(0.08, currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, currentTime + note.duration);
+
+                    oscillator.start(currentTime);
+                    oscillator.stop(currentTime + note.duration);
+                }
+                currentTime += note.duration;
+            });
+
+            // Loop the music
+            setTimeout(() => {
+                musicPlaying = false;
+                if (musicEnabled) {
+                    playBackgroundMusic();
+                }
+            }, currentTime * 1000 - audioContext.currentTime * 1000 + 500);
+        }
+
+        function toggleMusic() {
+            musicEnabled = !musicEnabled;
+            musicButton.textContent = musicEnabled ? 'Music 🎵 ON' : 'Music 🔇 OFF';
+            if (musicEnabled) {
+                playBackgroundMusic();
+            }
+        }
+
+        // Start music on first click
+        document.addEventListener('click', function startMusic() {
+            playBackgroundMusic();
+            document.removeEventListener('click', startMusic);
+        }, { once: true });
+
+        // Start the game - small delay to ensure DOM is ready
+        setTimeout(() => {
+            createFire();
+        }, 500);
+    </script>
+</body>
+</html>
